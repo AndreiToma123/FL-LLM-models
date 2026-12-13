@@ -63,6 +63,8 @@ export HF_HOME HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TORCHINDUCTOR_CACHE_DIR="
 VLLM_ARGS=(serve "$FL_MODEL_DIR" --served-model-name "$FL_PRESET" --uds "$SOCK"
            --max-model-len "$FL_CTX" --gpu-memory-utilization 0.90 --max-num-seqs 64 --seed 0)
 [ "${FL_ENFORCE_EAGER:-0}" = 1 ] && VLLM_ARGS+=(--enforce-eager)
+# extra per-model flags from configs/models.json "vllm_args" (e.g. --trust-remote-code)
+if [ -n "${FL_VLLM_EXTRA:-}" ]; then read -ra _VX <<< "$FL_VLLM_EXTRA"; VLLM_ARGS+=("${_VX[@]}"); fi
 if [ -n "${SIF:-}" ]; then                         # the module provides its container in $SIF (CSC example)
   apptainer exec --nv --bind="$(csc-common-bind)" --bind="$TMPDIR" "$SIF" vllm "${VLLM_ARGS[@]}" \
     > "$JOB_LOGS/vllm.log" 2>&1 &

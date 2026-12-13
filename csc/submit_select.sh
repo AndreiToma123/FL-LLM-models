@@ -86,6 +86,7 @@ p = presets.get(name)
 if p is None or name.startswith("_") or not p.get("hf"):
     print(f"echo 'unknown preset {name} (or no hf repo in configs/models.json)' >&2; exit 2"); sys.exit()
 print(f"HF_REPO={shlex.quote(p['hf'])}")
+print(f"VLLM_EXTRA={shlex.quote(p.get('vllm_args', ''))}")
 print(f"CTX={shlex.quote(str(p.get('num_ctx', 16384)))}")
 PY
 )"
@@ -107,7 +108,7 @@ JOB_ENV="$FL_ROOT/logs/$NAME-$(date +%Y%m%d-%H%M%S).env"
   for v in PRESET:FL_PRESET RUNS:FL_RUNS SELECTORS:FL_SELECTORS LADDER:FL_LADDER SPLIT:FL_SPLIT \
            SHORTLIST:FL_SHORTLIST K:FL_K OUT:FL_OUT CONTEXT:FL_CONTEXT SEL_JOBS:FL_SEL_JOBS CTX_JOBS:FL_CTX_JOBS \
            CALL_TIMEOUT:FL_CALL_TIMEOUT \
-           EXTRA:FL_EXTRA HF_REPO:FL_HF_REPO MODEL_DIR:FL_MODEL_DIR CTX:FL_CTX ENFORCE_EAGER:FL_ENFORCE_EAGER \
+           EXTRA:FL_EXTRA HF_REPO:FL_HF_REPO MODEL_DIR:FL_MODEL_DIR CTX:FL_CTX ENFORCE_EAGER:FL_ENFORCE_EAGER VLLM_EXTRA:FL_VLLM_EXTRA \
            FL_REPO:FL_REPO; do
     src="${v%%:*}"; printf '%s=%q\n' "${v#*:}" "${!src}"
   done

@@ -76,7 +76,7 @@ if p is None or name.startswith("_"):
 if not p.get("hf"):
     print(f"echo 'preset {name} has no hf repo in configs/models.json, so it cannot run on CSC' >&2; exit 2"); sys.exit()
 out = {"HF_REPO": p["hf"], "CTX": p.get("num_ctx", 16384), "MAX_TOKENS": p.get("max_completion_tokens", 3072),
-       "EXTRA_BODY": json.dumps(p.get("extra_body") or {})}
+       "EXTRA_BODY": json.dumps(p.get("extra_body") or {}), "VLLM_EXTRA": p.get("vllm_args", "")}
 for k, v in out.items():
     print(f"{k}={shlex.quote(str(v))}")
 PY
@@ -144,7 +144,7 @@ JOB_ENV="$FL_ROOT/logs/$NAME-$(date +%Y%m%d-%H%M%S).env"
 {
   for v in PRESET:FL_PRESET NAME:FL_RUN N:FL_N SELECT:FL_SELECT JOBS:FL_JOBS SEED:FL_SEED HF_REPO:FL_HF_REPO \
            MODEL_DIR:FL_MODEL_DIR CTX:FL_CTX MAX_TOKENS:FL_MAX_TOKENS EXTRA_BODY:FL_EXTRA_BODY \
-           ENFORCE_EAGER:FL_ENFORCE_EAGER FL_REPO:FL_REPO PIPELINE_ARGS:FL_PIPELINE_ARGS DATASET:FL_DATASET; do
+           ENFORCE_EAGER:FL_ENFORCE_EAGER VLLM_EXTRA:FL_VLLM_EXTRA FL_REPO:FL_REPO PIPELINE_ARGS:FL_PIPELINE_ARGS DATASET:FL_DATASET; do
     src="${v%%:*}"; printf '%s=%q\n' "${v#*:}" "${!src}"
   done
 } > "$JOB_ENV"

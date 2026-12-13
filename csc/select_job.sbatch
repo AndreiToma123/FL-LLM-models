@@ -74,6 +74,8 @@ VLLM_ARGS=(serve "$FL_MODEL_DIR" --served-model-name "$FL_PRESET" --uds "$SOCK"
            --max-model-len "$FL_CTX" --gpu-memory-utilization 0.90 --max-num-seqs 64 --seed 0
            --max-logprobs 20 --enable-auto-tool-choice --tool-call-parser hermes)
 [ "${FL_ENFORCE_EAGER:-0}" = 1 ] && VLLM_ARGS+=(--enforce-eager)
+# extra per-model flags from configs/models.json "vllm_args" (e.g. --trust-remote-code)
+if [ -n "${FL_VLLM_EXTRA:-}" ]; then read -ra _VX <<< "$FL_VLLM_EXTRA"; VLLM_ARGS+=("${_VX[@]}"); fi
 JOB_LOG_DIR="$FL_ROOT/logs/select-$SLURM_JOB_ID"; mkdir -p "$JOB_LOG_DIR"
 if [ -n "${SIF:-}" ]; then
   apptainer exec --nv --bind="$(csc-common-bind)" --bind="$TMPDIR" "$SIF" vllm "${VLLM_ARGS[@]}" \
